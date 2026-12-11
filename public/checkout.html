@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Agro Market ULEAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="globalLoader">
+    <div class="spinner-border text-success mb-2" role="status"></div>
+    <span class="fw-semibold text-success small">Cargando Agro Market ULEAM...</span>
+  </div>
+
+  <div id="navbarContainer"></div>
+
+  <main class="container pb-5">
+    
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-0"><i class="bi bi-truck text-success me-2"></i>Confirmar Pedido</h3>
+    <p class="text-muted small mb-0">Indica tu ubicación exacta en la ULEAM y selecciona la forma de pago</p>
+  </div>
+  <a href="/carrito.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+    <i class="bi bi-arrow-left"></i> Volver al Carrito
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4 shadow-sm border-top border-success border-4">
+      <form id="formCheckout">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small text-secondary">Modalidad de Entrega</label>
+          <select id="tipoEntrega" class="form-select rounded-3" required>
+            <option value="delivery">🛵 Delivery en Campus (Bloque + Piso + Aula)</option>
+            <option value="retiro">🏫 Retiro Directo en Punto AgroMarket</option>
+          </select>
+        </div>
+
+        <div id="bloqueDeliveryFields">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-secondary">Zona / Bloque de Destino</label>
+            <select id="selectZona" class="form-select rounded-3"></select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-sm-4">
+              <label class="form-label fw-semibold small text-secondary">Bloque</label>
+              <input type="text" id="dirBloque" class="form-control rounded-3" placeholder="Ej: Bloque A">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label fw-semibold small text-secondary">Piso</label>
+              <input type="text" id="dirPiso" class="form-control rounded-3" placeholder="Ej: Piso 2">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label fw-semibold small text-secondary">Aula / Oficina</label>
+              <input type="text" id="dirAula" class="form-control rounded-3" placeholder="Ej: Aula 204">
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold small text-secondary">Forma de Pago (Patrón Strategy)</label>
+          <select id="forma-pago" class="form-select rounded-3" required>
+            <option value="efectivo">💵 Efectivo al recibir el pedido</option>
+            <option value="transferencia">🏦 Transferencia Bancaria (Subir Comprobante)</option>
+          </select>
+        </div>
+
+        <div id="campo-comprobante" class="mb-3 d-none bg-light p-3 rounded-3 border">
+          <label class="form-label fw-bold small text-success mb-1">
+            <i class="bi bi-file-earmark-arrow-up"></i> Comprobante de Transferencia *
+          </label>
+          <input type="file" id="comprobante" class="form-control form-control-sm" accept="image/*">
+          <small class="text-muted d-block mt-1">Sube una imagen legible del comprobante bancario.</small>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold small text-secondary">Notas adicionales para el repartidor</label>
+          <textarea id="notasPedido" rows="2" class="form-control rounded-3" placeholder="Ej: Junto a la puerta principal..."></textarea>
+        </div>
+
+        <button type="submit" id="btnConfirmarPedido" class="btn btn-agro w-100 py-2 fs-6 shadow-sm">
+          <i class="bi bi-check-circle-fill me-1"></i> Confirmar y Enviar Pedido
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card p-4 shadow-sm">
+      <h5 class="fw-bold mb-3 border-bottom pb-2">Resumen de Compra</h5>
+      <div id="resumenItems" class="mb-3"></div>
+      <div class="bg-success-subtle rounded-4 p-3">
+        <div class="d-flex justify-content-between small mb-1">
+          <span>Subtotal productos:</span>
+          <span class="fw-bold" id="resSubtotal">$0.00</span>
+        </div>
+        <div class="d-flex justify-content-between small mb-1">
+          <span>Tarifa de envío:</span>
+          <span class="fw-bold" id="resEnvio">$0.00</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center border-top border-success border-opacity-25 pt-2 mt-2">
+          <span class="fw-bold text-dark">Total a Pagar:</span>
+          <span class="fs-4 fw-extrabold text-success" id="resTotal">$0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Firebase Compat SDKs (v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <!-- 3 Capas Base del Proyecto -->
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+  
+<script>
+  let ZONAS_DISPONIBLES = [];
+  let CARRITO_CHECKOUT = [];
+
+  async function iniciarPagina() {
+    CARRITO_CHECKOUT = JSON.parse(localStorage.getItem("agromarket_carrito") || "[]");
+    if (CARRITO_CHECKOUT.length === 0) {
+      window.location.href = "/catalogo.html";
+      return;
+    }
+
+    ZONAS_DISPONIBLES = await listarZonas(true);
+    const selectZona = document.getElementById("selectZona");
+    selectZona.innerHTML = ZONAS_DISPONIBLES.map(z =>
+      `<option value="${z.id}" data-tarifa="${z.tarifa}">${z.nombre} (+$${Number(z.tarifa).toFixed(2)})</option>`
+    ).join("");
+
+    document.getElementById("resumenItems").innerHTML = CARRITO_CHECKOUT.map(i => `
+      <div class="d-flex justify-content-between small py-1 border-bottom">
+        <span>${i.cantidad}x ${i.nombre_producto}</span>
+        <span class="fw-semibold">$${(i.precio_unitario * i.cantidad).toFixed(2)}</span>
+      </div>
+    `).join("");
+
+    actualizarTotales();
+  }
+
+  function actualizarTotales() {
+    const subtotal = CARRITO_CHECKOUT.reduce((acc, i) => acc + (i.precio_unitario * i.cantidad), 0);
+    const tipo = document.getElementById("tipoEntrega").value;
+    const bloqueDelivery = document.getElementById("bloqueDeliveryFields");
+    let tarifa = 0;
+
+    if (tipo === "delivery") {
+      bloqueDelivery.classList.remove("d-none");
+      const sel = document.getElementById("selectZona");
+      const opt = sel.options[sel.selectedIndex];
+      tarifa = opt ? parseFloat(opt.dataset.tarifa || 0) : 0;
+    } else {
+      bloqueDelivery.classList.add("d-none");
+      tarifa = 0;
+    }
+
+    document.getElementById("resSubtotal").textContent = "$" + subtotal.toFixed(2);
+    document.getElementById("resEnvio").textContent = "$" + tarifa.toFixed(2);
+    document.getElementById("resTotal").textContent = "$" + (subtotal + tarifa).toFixed(2);
+  }
+
+  document.getElementById("tipoEntrega").addEventListener("change", actualizarTotales);
+  document.getElementById("selectZona").addEventListener("change", actualizarTotales);
+
+  document.getElementById("forma-pago").addEventListener("change", function() {
+    const campo = document.getElementById("campo-comprobante");
+    if (this.value === "transferencia") campo.classList.remove("d-none");
+    else campo.classList.add("d-none");
+  });
+
+  // PATRÓN STRATEGY EN CONFIRMAR PEDIDO
+  document.getElementById("formCheckout").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("btnConfirmarPedido");
+    const tipo = document.getElementById("tipoEntrega").value;
+    const forma_pago = document.getElementById("forma-pago").value;
+    const notas = document.getElementById("notasPedido").value.trim();
+
+    let zona_id = null;
+    let zona_nombre = null;
+    let tarifa_envio = 0;
+    let direccion_entrega = "Retiro en punto Agro Market (Finca Lodana)";
+
+    if (tipo === "delivery") {
+      const sel = document.getElementById("selectZona");
+      zona_id = sel.value;
+      const zonaObj = ZONAS_DISPONIBLES.find(z => z.id === zona_id);
+      zona_nombre = zonaObj ? zonaObj.nombre : "Campus ULEAM";
+      tarifa_envio = zonaObj ? Number(zonaObj.tarifa) : 0;
+
+      const bloque = document.getElementById("dirBloque").value.trim();
+      const piso = document.getElementById("dirPiso").value.trim();
+      const aula = document.getElementById("dirAula").value.trim();
+      if (!bloque || !aula) {
+        mostrarToast("Indica al menos el Bloque y el Aula de entrega", "warning");
+        return;
+      }
+      direccion_entrega = `${bloque} — ${piso ? piso + " — " : ""}${aula}`;
+    }
+
+    // Strategy: comportamiento dependiente de la forma de pago
+    let comprobante_url = null;
+    if (forma_pago === "transferencia") {
+      const archivo = document.getElementById("comprobante").files[0];
+      if (!archivo) {
+        mostrarToast("Debes subir la imagen del comprobante de transferencia", "warning");
+        return;
+      }
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Subiendo comprobante...';
+      try {
+        comprobante_url = await subirImagen(archivo, "comprobantes");
+      } catch (err) {
+        mostrarToast("Error al subir comprobante: " + err.message, "danger");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Confirmar y Enviar Pedido';
+        return;
+      }
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Registrando pedido...';
+
+    try {
+      const subtotal = CARRITO_CHECKOUT.reduce((acc, i) => acc + (i.precio_unitario * i.cantidad), 0);
+      const detalles = CARRITO_CHECKOUT.map(i => ({
+        producto_id: i.producto_id,
+        nombre_producto: i.nombre_producto,
+        cantidad: i.cantidad,
+        precio_unitario: i.precio_unitario,
+        subtotal: parseFloat((i.precio_unitario * i.cantidad).toFixed(2)),
+        unidad: i.unidad
+      }));
+
+      await crearPedido({
+        cliente_id: window.USUARIO_ACTUAL.uid,
+        cliente_nombre: `${window.USUARIO_ACTUAL.nombre} ${window.USUARIO_ACTUAL.apellido}`,
+        tipo,
+        subtotal,
+        tarifa_envio,
+        total: subtotal + tarifa_envio,
+        zona_id,
+        zona_nombre,
+        direccion_entrega,
+        forma_pago,
+        comprobante_url,
+        notas,
+        detalles
+      });
+
+      localStorage.removeItem("agromarket_carrito");
+      window.location.href = "/mis-pedidos.html";
+    } catch (err) {
+      mostrarToast(err.message, "danger");
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Confirmar y Enviar Pedido';
+    }
+  });
+
+  protegerPagina(["cliente", "administrador"]);
+</script>
+
+</body>
+</html>

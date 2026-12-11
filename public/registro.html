@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Cuenta | Agro Market ULEAM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="row g-0">
+        <div class="col-lg-5 auth-brand-side">
+          <div>
+            <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 rounded-pill px-3 py-2 mb-4">
+              <i class="bi bi-flower1 text-warning fs-5"></i>
+              <span class="fw-bold small">AgroMarket ULEAM</span>
+            </div>
+            <h2 class="fw-extrabold mb-3" style="font-weight: 800; line-height: 1.2;">
+              Únete a la red agropecuaria universitaria
+            </h2>
+            <p class="text-white-50 small">
+              Crea tu cuenta en segundos utilizando tu correo institucional y accede al catálogo completo de Finca Lodana.
+            </p>
+          </div>
+          <div class="bg-white bg-opacity-10 rounded-4 p-3 small">
+            <i class="bi bi-shield-lock-fill text-warning me-1"></i>
+            <strong>Validación Institucional:</strong> Solo se permiten correos terminados en <code>@uleam.edu.ec</code>.
+          </div>
+        </div>
+
+        <div class="col-lg-7 auth-form-side">
+          <div class="mb-4">
+            <h3 class="fw-bold text-dark mb-1">Crear Cuenta</h3>
+            <p class="text-muted small">Completa tus datos para comenzar a realizar pedidos</p>
+          </div>
+
+          <div id="alertaRegistro" class="alert alert-danger d-none rounded-3 small"></div>
+
+          <form id="formRegistro">
+            <div class="row g-2 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small text-secondary">Nombre</label>
+                <input type="text" id="regNombre" class="form-control form-control-modern" placeholder="Ej: Derian" required>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small text-secondary">Apellido</label>
+                <input type="text" id="regApellido" class="form-control form-control-modern" placeholder="Ej: Defaz" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-secondary">Correo Institucional (@uleam.edu.ec)</label>
+              <input type="email" id="regEmail" class="form-control form-control-modern" placeholder="e1234567890@uleam.edu.ec" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-secondary">Contraseña</label>
+              <input type="password" id="regPass1" class="form-control form-control-modern" placeholder="Mínimo 6 caracteres" minlength="6" required>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold small text-secondary">Confirmar Contraseña</label>
+              <input type="password" id="regPass2" class="form-control form-control-modern" placeholder="Repite tu contraseña" minlength="6" required>
+            </div>
+
+            <button type="submit" id="btnRegistro" class="btn btn-agro w-100 py-2 fs-6 shadow-sm mb-3">
+              <i class="bi bi-person-plus-fill me-1"></i> Registrarme Ahora
+            </button>
+          </form>
+
+          <div class="text-center pt-2 border-top">
+            <span class="text-muted small">¿Ya tienes una cuenta activa?</span>
+            <a href="/login.html" class="text-success fw-bold text-decoration-none small ms-1">
+              Inicia sesión <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+  <script>
+    document.getElementById("formRegistro").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("regNombre").value.trim();
+      const apellido = document.getElementById("regApellido").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pass1 = document.getElementById("regPass1").value;
+      const pass2 = document.getElementById("regPass2").value;
+      const alerta = document.getElementById("alertaRegistro");
+      const btn = document.getElementById("btnRegistro");
+
+      alerta.classList.add("d-none");
+
+      if (!email.endsWith(DOMINIO_ULEAM)) {
+        alerta.textContent = `Solo se permiten correos institucionales (${DOMINIO_ULEAM}).`;
+        alerta.classList.remove("d-none");
+        return;
+      }
+
+      if (pass1 !== pass2) {
+        alerta.textContent = "Las contraseñas no coinciden.";
+        alerta.classList.remove("d-none");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Creando cuenta...';
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass1);
+        await crearUsuarioDB(cred.user.uid, { nombre, apellido, email, rol: "cliente" });
+        window.location.href = "/catalogo.html";
+      } catch (err) {
+        alerta.textContent = err.message;
+        alerta.classList.remove("d-none");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-person-plus-fill me-1"></i> Registrarme Ahora';
+      }
+    });
+  </script>
+</body>
+</html>

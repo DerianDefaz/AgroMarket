@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle del Pedido | Agro Market ULEAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="globalLoader">
+    <div class="spinner-border text-success mb-2" role="status"></div>
+    <span class="fw-semibold text-success small">Cargando Agro Market ULEAM...</span>
+  </div>
+
+  <div id="navbarContainer"></div>
+
+  <main class="container pb-5">
+    
+<div class="mb-3">
+  <a href="/mis-pedidos.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+    <i class="bi bi-arrow-left"></i> Volver a Mis Pedidos
+  </a>
+</div>
+<div id="detallePedidoContainer"></div>
+
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Firebase Compat SDKs (v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <!-- 3 Capas Base del Proyecto -->
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+  
+<script>
+  async function iniciarPagina() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    const cont = document.getElementById("detallePedidoContainer");
+    if (!id) {
+      cont.innerHTML = `<div class="alert alert-danger">ID de pedido no especificado.</div>`;
+      return;
+    }
+
+    const p = await obtenerPedido(id);
+    if (!p) {
+      cont.innerHTML = `<div class="alert alert-danger">Pedido no encontrado.</div>`;
+      return;
+    }
+
+    const detallesHtml = (p.detalles || []).map(d => `
+      <tr>
+        <td>${d.nombre_producto}</td>
+        <td>${d.cantidad} ${d.unidad || ""}</td>
+        <td>$${Number(d.precio_unitario).toFixed(2)}</td>
+        <td class="fw-bold">$${Number(d.subtotal).toFixed(2)}</td>
+      </tr>
+    `).join("");
+
+    const historialHtml = (p.historial || []).map(h => `
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <span class="badge bg-success me-2">${ETIQUETAS_ESTADO[h.estado_nuevo] || h.estado_nuevo}</span>
+          <span class="small">${h.nota || ""}</span>
+        </div>
+        <small class="text-muted">${new Date(h.fecha).toLocaleString()}</small>
+      </li>
+    `).join("");
+
+    cont.innerHTML = `
+      <div class="card p-4 shadow-sm mb-4">
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+          <h4 class="fw-bold mb-0">Detalle del Pedido #${p.id.slice(0, 6).toUpperCase()}</h4>
+          <span class="badge bg-primary fs-6">${ETIQUETAS_ESTADO[p.estado] || p.estado}</span>
+        </div>
+        <div class="row g-3 mb-3 small">
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Cliente:</strong> ${p.cliente_nombre}</p>
+            <p class="mb-1"><strong>Modalidad:</strong> ${p.tipo.toUpperCase()}</p>
+            <p class="mb-1"><strong>Ubicación:</strong> ${p.direccion_entrega}</p>
+          </div>
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Forma de Pago:</strong> ${p.forma_pago.toUpperCase()}</p>
+            <p class="mb-1"><strong>Subtotal:</strong> $${Number(p.subtotal).toFixed(2)} | <strong>Envío:</strong> $${Number(p.tarifa_envio).toFixed(2)}</p>
+            <p class="mb-1 fs-6 text-success"><strong>Total Pagado: $${Number(p.total).toFixed(2)}</strong></p>
+          </div>
+        </div>
+        ${p.comprobante_url ? `<div class="mb-3"><a href="${p.comprobante_url}" target="_blank" class="btn btn-sm btn-outline-primary">📎 Ver Comprobante Adjunto</a></div>` : ""}
+
+        <h6 class="fw-bold mt-3">Productos (Precios Congelados al Momento de Compra)</h6>
+        <table class="table table-sm">
+          <thead><tr><th>Producto</th><th>Cant.</th><th>Precio Unit.</th><th>Subtotal</th></tr></thead>
+          <tbody>${detallesHtml}</tbody>
+        </table>
+
+        <h6 class="fw-bold mt-4">Bitácora de Estados (Historial Append-Only)</h6>
+        <ul class="list-group list-group-flush">${historialHtml}</ul>
+      </div>
+    `;
+  }
+
+  protegerPagina(["cliente", "administrador", "repartidor"]);
+</script>
+
+</body>
+</html>

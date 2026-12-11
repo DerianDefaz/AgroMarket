@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito | Agro Market ULEAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="globalLoader">
+    <div class="spinner-border text-success mb-2" role="status"></div>
+    <span class="fw-semibold text-success small">Cargando Agro Market ULEAM...</span>
+  </div>
+
+  <div id="navbarContainer"></div>
+
+  <main class="container pb-5">
+    
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-0"><i class="bi bi-bag-check-fill text-success me-2"></i>Tu Carrito de Compras</h3>
+    <p class="text-muted small mb-0">Revisa tus productos antes de pasar a confirmar tu pedido</p>
+  </div>
+  <a href="/catalogo.html" class="btn btn-sm btn-outline-success rounded-pill px-3">
+    <i class="bi bi-arrow-left"></i> Seguir Comprando
+  </a>
+</div>
+
+<div id="contenidoCarrito"></div>
+
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Firebase Compat SDKs (v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <!-- 3 Capas Base del Proyecto -->
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+  
+<script>
+  function iniciarPagina() {
+    renderizarCarrito();
+  }
+
+  function renderizarCarrito() {
+    const carrito = JSON.parse(localStorage.getItem("agromarket_carrito") || "[]");
+    const cont = document.getElementById("contenidoCarrito");
+
+    if (carrito.length === 0) {
+      cont.innerHTML = `
+        <div class="card p-5 text-center shadow-sm">
+          <i class="bi bi-cart-x text-success opacity-50 mb-2" style="font-size: 3.5rem;"></i>
+          <h4 class="fw-bold">Tu carrito está vacío</h4>
+          <p class="text-muted small mb-3">Agrega productos frescos de Finca Lodana desde el catálogo.</p>
+          <div><a href="/catalogo.html" class="btn btn-agro rounded-pill px-4">Explorar Catálogo</a></div>
+        </div>
+      `;
+      return;
+    }
+
+    let subtotal = 0;
+    const filas = carrito.map((item, idx) => {
+      const sub = item.precio_unitario * item.cantidad;
+      subtotal += sub;
+      return `
+        <div class="d-flex align-items-center justify-content-between py-3 border-bottom">
+          <div class="d-flex align-items-center gap-3">
+            <div class="bg-success-subtle text-success rounded-3 d-flex align-items-center justify-content-center" style="width:54px;height:54px;">
+              <i class="bi bi-basket2 fs-4"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold mb-0 text-dark">${item.nombre_producto}</h6>
+              <small class="text-muted">$${item.precio_unitario.toFixed(2)} x ${item.cantidad} ${item.unidad}</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="fw-extrabold fs-6 text-success">$${sub.toFixed(2)}</span>
+            <button onclick="eliminarItem(${idx})" class="btn btn-sm btn-outline-danger rounded-circle" title="Eliminar">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    cont.innerHTML = `
+      <div class="card p-4 shadow-sm">
+        <h5 class="fw-bold mb-3 border-bottom pb-2">Productos Seleccionados (${carrito.length})</h5>
+        ${filas}
+        <div class="bg-light rounded-4 p-3 mt-3 d-flex justify-content-between align-items-center">
+          <span class="text-muted fw-semibold">Subtotal Productos:</span>
+          <span class="fs-4 fw-extrabold text-success">$${subtotal.toFixed(2)}</span>
+        </div>
+        <div class="d-flex justify-content-end mt-4">
+          <a href="/checkout.html" class="btn btn-agro px-4 py-2 fs-6 shadow-sm">
+            Continuar al Checkout <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
+  function eliminarItem(index) {
+    let carrito = JSON.parse(localStorage.getItem("agromarket_carrito") || "[]");
+    carrito.splice(index, 1);
+    localStorage.setItem("agromarket_carrito", JSON.stringify(carrito));
+    const badge = document.getElementById("badgeCarritoNav");
+    if (badge) badge.textContent = carrito.reduce((acc, i) => acc + i.cantidad, 0);
+    renderizarCarrito();
+    mostrarToast("Producto eliminado del carrito", "info");
+  }
+
+  protegerPagina(["cliente", "administrador"]);
+</script>
+
+</body>
+</html>

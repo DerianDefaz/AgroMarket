@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Pedidos | Agro Market ULEAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="globalLoader">
+    <div class="spinner-border text-success mb-2" role="status"></div>
+    <span class="fw-semibold text-success small">Cargando Agro Market ULEAM...</span>
+  </div>
+
+  <div id="navbarContainer"></div>
+
+  <main class="container pb-5">
+    
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dark mb-0"><i class="bi bi-receipt text-success me-2"></i>Mis Pedidos</h3>
+  <a href="/catalogo.html" class="btn btn-sm btn-outline-success rounded-pill px-3">
+    <i class="bi bi-plus-circle me-1"></i> Nuevo Pedido
+  </a>
+</div>
+<div id="listaMisPedidos"></div>
+
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Firebase Compat SDKs (v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <!-- 3 Capas Base del Proyecto -->
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+  
+<script>
+  let MIS_PEDIDOS_CACHE = [];
+
+  async function iniciarPagina(usuario) {
+    MIS_PEDIDOS_CACHE = await listarPedidosCliente(usuario.uid);
+    renderizarMisPedidos();
+  }
+
+  function renderizarMisPedidos() {
+    const cont = document.getElementById("listaMisPedidos");
+    if (MIS_PEDIDOS_CACHE.length === 0) {
+      cont.innerHTML = `<div class="card p-4 text-center"><p class="text-muted mb-0">Aún no has realizado pedidos.</p></div>`;
+      return;
+    }
+
+    cont.innerHTML = MIS_PEDIDOS_CACHE.map(p => {
+      const badgeColor = p.estado === "cancelado" ? "bg-danger" : (p.estado === "entregado" ? "bg-success" : "bg-primary");
+      const prods = (p.detalles || []).map(d => `${d.cantidad}x ${d.nombre_producto}`).join("; ");
+      const tiempoHtml = (p.tiempo_estimado && p.estado !== "entregado" && p.estado !== "cancelado")
+        ? `<p class="text-success fw-bold mb-1">🛵 Repartidor en camino — Tiempo estimado: ${p.tiempo_estimado}</p>`
+        : "";
+
+      const cancelarBtn = p.estado === "pendiente"
+        ? `<button onclick="cancelarMiPedido('${p.id}')" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+             <i class="bi bi-x-circle me-1"></i> Cancelar Pedido
+           </button>`
+        : "";
+
+      return `
+        <div class="card mb-3 p-3 shadow-sm border-0 rounded-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold mb-0">Pedido #${p.id.slice(0, 6).toUpperCase()} — Total: $${Number(p.total).toFixed(2)}</h5>
+            <span class="badge ${badgeColor} fs-6">${ETIQUETAS_ESTADO[p.estado] || p.estado}</span>
+          </div>
+          <p class="mb-1"><strong>Entrega:</strong> ${p.direccion_entrega} (${p.forma_pago})</p>
+          ${tiempoHtml}
+          <small class="text-muted d-block mb-2">Productos: ${prods}</small>
+          <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+            <a href="/pedido-detalle.html?id=${p.id}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+              <i class="bi bi-clock-history me-1"></i> Ver Historial y Detalle
+            </a>
+            ${cancelarBtn}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function cancelarMiPedido(pedidoId) {
+    if (!confirm("¿Seguro que deseas cancelar este pedido? El stock volverá al inventario.")) return;
+    const pedido = MIS_PEDIDOS_CACHE.find(x => x.id === pedidoId);
+    try {
+      await cambiarEstadoPedido(pedidoId, pedido, "cancelado", window.USUARIO_ACTUAL.uid, "Cancelado por el cliente");
+      mostrarToast("Pedido cancelado y stock restaurado", "info");
+      MIS_PEDIDOS_CACHE = await listarPedidosCliente(window.USUARIO_ACTUAL.uid);
+      renderizarMisPedidos();
+    } catch (err) {
+      mostrarToast(err.message, "danger");
+    }
+  }
+
+  protegerPagina(["cliente", "administrador"]);
+</script>
+
+</body>
+</html>

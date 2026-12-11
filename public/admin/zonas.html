@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zonas Delivery | Agro Market ULEAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="globalLoader">
+    <div class="spinner-border text-success mb-2" role="status"></div>
+    <span class="fw-semibold text-success small">Cargando Agro Market ULEAM...</span>
+  </div>
+
+  <div id="navbarContainer"></div>
+
+  <main class="container pb-5">
+    
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 bg-white p-3 rounded-4 shadow-sm">
+      <div class="d-flex flex-wrap gap-2"><a href="/admin/dashboard.html" class="btn btn-sm btn-outline-dark rounded-pill px-3">📊 Dashboard</a><a href="/admin/pedidos.html" class="btn btn-sm btn-outline-dark rounded-pill px-3">📦 Pedidos</a><a href="/admin/productos.html" class="btn btn-sm btn-outline-dark rounded-pill px-3">🥦 Productos</a><a href="/admin/categorias.html" class="btn btn-sm btn-outline-dark rounded-pill px-3">🏷️ Categorías</a><a href="/admin/zonas.html" class="btn btn-sm btn-dark rounded-pill px-3">📍 Zonas Delivery</a><a href="/admin/usuarios.html" class="btn btn-sm btn-outline-dark rounded-pill px-3">👥 Usuarios</a></div>
+      <a href="/catalogo.html" class="btn btn-sm btn-outline-success rounded-pill px-3">← Volver a Tienda</a>
+    </div>
+    
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card p-3 shadow-sm">
+          <h5 class="fw-bold mb-3">📍 Zonas de Delivery y Tarifas</h5>
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Zona / Bloque</th><th>Tarifa ($)</th><th>Activa</th><th>Acción</th></tr></thead>
+            <tbody id="tablaZonasAdmin"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card p-3 shadow-sm">
+          <h5 class="fw-bold mb-3">+ Nueva Zona</h5>
+          <form id="formNuevaZona">
+            <input type="text" id="zonaNombre" placeholder="Ej: Bloque D - Medicina" class="form-control form-control-sm mb-2" required>
+            <input type="number" step="0.01" min="0" id="zonaTarifa" placeholder="Tarifa ($)" class="form-control form-control-sm mb-2" required>
+            <button type="submit" class="btn btn-sm btn-agro w-100">Agregar Zona</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Firebase Compat SDKs (v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <!-- 3 Capas Base del Proyecto -->
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+  <script src="/js/admin/zonas.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión | Agro Market ULEAM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="row g-0">
+        <div class="col-lg-5 auth-brand-side">
+          <div>
+            <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 rounded-pill px-3 py-2 mb-4">
+              <i class="bi bi-flower1 text-warning fs-5"></i>
+              <span class="fw-bold small">ULEAM • Finca Lodana</span>
+            </div>
+            <h2 class="fw-extrabold mb-3" style="font-weight: 800; line-height: 1.2;">
+              Del campo universitario directo a tus manos
+            </h2>
+            <p class="text-white-50 small mb-4">
+              Plataforma oficial de comercialización agropecuaria para la comunidad estudiantil, docente y administrativa.
+            </p>
+          </div>
+          <div class="d-flex flex-column gap-2 small">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-warning"></i>
+              <span>Productos frescos cosechados diariamente</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-warning"></i>
+              <span>Entregas programadas por bloques y facultades</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-warning"></i>
+              <span>Acceso exclusivo con correo @uleam.edu.ec</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7 auth-form-side">
+          <div class="mb-4">
+            <h3 class="fw-bold text-dark mb-1">Bienvenido de nuevo</h3>
+            <p class="text-muted small">Ingresa tus credenciales institucionales para continuar</p>
+          </div>
+
+          <div id="alertaLogin" class="alert alert-danger d-none rounded-3 small"></div>
+
+          <form id="formLogin">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-secondary">Correo Institucional</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0" style="border-radius: 12px 0 0 12px;">
+                  <i class="bi bi-envelope text-success"></i>
+                </span>
+                <input type="email" id="loginEmail" class="form-control form-control-modern border-start-0" style="border-radius: 0 12px 12px 0;" placeholder="usuario@uleam.edu.ec" required autofocus>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold small text-secondary">Contraseña</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0" style="border-radius: 12px 0 0 12px;">
+                  <i class="bi bi-lock text-success"></i>
+                </span>
+                <input type="password" id="loginPassword" class="form-control form-control-modern border-start-0 border-end-0" style="border-radius: 0;" placeholder="••••••••" required>
+                <button type="button" class="btn btn-light border border-start-0" style="border-radius: 0 12px 12px 0;" onclick="togglePass('loginPassword', this)">
+                  <i class="bi bi-eye text-muted"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="btnLogin" class="btn btn-agro w-100 py-2 fs-6 shadow-sm mb-3">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión
+            </button>
+          </form>
+
+          <div class="text-center pt-2 border-top">
+            <span class="text-muted small">¿Aún no tienes cuenta universitaria?</span>
+            <a href="/registro.html" class="text-success fw-bold text-decoration-none small ms-1">
+              Regístrate aquí <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+  <script>
+    function togglePass(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector("i");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("bi-eye", "bi-eye-slash");
+      } else {
+        input.type = "password";
+        icon.classList.replace("bi-eye-slash", "bi-eye");
+      }
+    }
+
+    // Si ya hay sesión activa, redirigir según rol
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        const datos = await obtenerUsuario(user.uid);
+        if (datos) {
+          if (datos.rol === "repartidor") window.location.href = "/repartidor/entregas.html";
+          else window.location.href = "/catalogo.html";
+        }
+      }
+    });
+
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPassword").value;
+      const alerta = document.getElementById("alertaLogin");
+      const btn = document.getElementById("btnLogin");
+
+      alerta.classList.add("d-none");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Ingresando...';
+
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const datos = await obtenerUsuario(cred.user.uid);
+        if (!datos) {
+          throw new Error("Perfil no encontrado en Firestore. Verifica las reglas o regístrate nuevamente.");
+        }
+        if (datos.activo === false) {
+          await auth.signOut();
+          throw new Error("Tu cuenta ha sido desactivada por el administrador.");
+        }
+        if (datos.rol === "repartidor") {
+          window.location.href = "/repartidor/entregas.html";
+        } else {
+          window.location.href = "/catalogo.html";
+        }
+      } catch (err) {
+        alerta.textContent = err.message || "Correo o contraseña incorrectos.";
+        alerta.classList.remove("d-none");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión';
+      }
+    });
+  </script>
+</body>
+</html>
